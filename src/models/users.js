@@ -13,17 +13,31 @@ const userSchema = new mongoose.Schema(
       unique: true,
       required: true,
     },
-    password: { type: String, trim: true },
+    password: { type: String, trim: true, select: false },
     role: { type: mongoose.Schema.Types.ObjectId, ref: "Role", default: null },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.password;
+        return ret;
+      },
+    },
+    toObject: {
+      transform: (_doc, ret) => {
+        delete ret.password;
+        return ret;
+      },
+    },
+  }
 );
 
 userSchema.pre("save", async function (next) {
   if (this.first_name) this.first_name = this.first_name.trim();
   if (this.last_name) this.last_name = this.last_name.trim();
   if (this.email) this.email = this.email.trim().toLowerCase();
-  if (this.isModified("password")) {
+  if (this.isModified("password") && this.password) {
     try {
       const salt = await bcrypt.genSalt(saltRounds);
       this.password = await bcrypt.hash(this.password.trim(), salt);
@@ -36,6 +50,6 @@ userSchema.pre("save", async function (next) {
 
 userSchema.plugin(mongoosePaginate);
 
-const User = mongoose.model("User", userSchema);
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 
 module.exports = User;

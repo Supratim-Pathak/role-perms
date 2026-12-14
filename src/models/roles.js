@@ -14,8 +14,8 @@ roleSchema.pre("save", function (next) {
   next();
 });
 
-roleSchema.plugin(mongoosePaginate)
+roleSchema.plugin(mongoosePaginate);
 
-const Role = mongoose.model("Role", roleSchema);
+const Role = mongoose.models.Role || mongoose.model("Role", roleSchema);
 
 module.exports = Role;

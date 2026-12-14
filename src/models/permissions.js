@@ -16,6 +16,7 @@ permissionSchema.pre("save", function (next) {
 
 permissionSchema.plugin(mongoosePaginate);
 
-const Permission = mongoose.model("Permission", permissionSchema);
+const Permission =
+  mongoose.models.Permission || mongoose.model("Permission", permissionSchema);
 
 module.exports = Permission;
